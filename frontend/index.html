@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Recipe Kitchen — Enter your ingredients and get a delicious recipe crafted by AI." />
+  <title>🍳 AI Recipe Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+
+  <!-- Floating food emojis background -->
+  <div class="floating-emojis" aria-hidden="true">
+    <span class="float-emoji" style="--delay: 0s; --duration: 14s; --x: 5%;">🍳</span>
+    <span class="float-emoji" style="--delay: 2s; --duration: 18s; --x: 15%;">🍜</span>
+    <span class="float-emoji" style="--delay: 4s; --duration: 12s; --x: 25%;">🍋</span>
+    <span class="float-emoji" style="--delay: 1s; --duration: 16s; --x: 40%;">🍕</span>
+    <span class="float-emoji" style="--delay: 3s; --duration: 20s; --x: 55%;">🥑</span>
+    <span class="float-emoji" style="--delay: 5s; --duration: 15s; --x: 65%;">🧁</span>
+    <span class="float-emoji" style="--delay: 7s; --duration: 17s; --x: 78%;">🍩</span>
+    <span class="float-emoji" style="--delay: 6s; --duration: 13s; --x: 88%;">🥕</span>
+    <span class="float-emoji" style="--delay: 8s; --duration: 19s; --x: 35%;">🍰</span>
+    <span class="float-emoji" style="--delay: 9s; --duration: 11s; --x: 92%;">🫐</span>
+    <span class="float-emoji" style="--delay: 2.5s; --duration: 22s; --x: 50%;">🍓</span>
+    <span class="float-emoji" style="--delay: 10s; --duration: 14s; --x: 10%;">🧀</span>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🍳</span>
+        <h1>AI Recipe Kitchen</h1>
+      </div>
+      <p class="tagline">Pop in your ingredients, and let our AI chef whip up something yummy! 🧑‍🍳✨</p>
+    </header>
+
+    <!-- Input Section -->
+    <section class="input-section">
+      <label for="ingredients-input" class="input-label">🥘 Your Ingredients</label>
+      <div class="input-wrapper">
+        <textarea
+          id="ingredients-input"
+          class="ingredients-input"
+          placeholder="Type ingredients like eggs, rice, tomato, cheese..."
+          rows="3"
+        ></textarea>
+        <span class="input-decor">🧂</span>
+        <div id="suggestions-dropdown" class="suggestions-dropdown hidden"></div>
+      </div>
+      <button id="generate-btn" class="generate-btn">
+        <span class="btn-text">Generate Recipe</span>
+        <span class="btn-emoji">🍳</span>
+      </button>
+    </section>
+
+    <!-- Loading State -->
+    <div id="loading" class="loading hidden">
+      <div class="loading-animation">
+        <span class="bounce-emoji" style="--i: 0;">🍳</span>
+        <span class="bounce-emoji" style="--i: 1;">🥄</span>
+        <span class="bounce-emoji" style="--i: 2;">🍲</span>
+        <span class="bounce-emoji" style="--i: 3;">🔥</span>
+        <span class="bounce-emoji" style="--i: 4;">✨</span>
+      </div>
+      <p class="loading-text">Our AI chef is cooking up something special…</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-message" class="error-message hidden"></div>
+
+    <!-- Recipe Result -->
+    <section id="recipe-result" class="recipe-result hidden">
+      <div class="recipe-card">
+        <div class="recipe-header">
+          <span class="recipe-title-icon">🍽️</span>
+          <h2 id="dish-name" class="dish-name"></h2>
+        </div>
+
+        <!-- Image preview (small square, below title) -->
+        <div class="recipe-image-wrapper">
+          <div class="recipe-image-container" id="recipe-image-container">
+            <img id="recipe-image" class="recipe-image" src="" alt="Dish photo" />
+            <div id="recipe-image-placeholder" class="recipe-image-placeholder hidden">
+              <span>🍽️</span>
+            </div>
+          </div>
+          <p class="image-hint">Click image to view full size 🔍</p>
+        </div>
+
+        <div class="recipe-meta">
+          <span id="cooking-time" class="meta-badge time-badge">
+            <span class="meta-icon">⏱️</span>
+            <span class="meta-value"></span>
+          </span>
+          <span id="difficulty-level" class="meta-badge difficulty-badge">
+            <span class="meta-icon">📊</span>
+            <span class="meta-value"></span>
+          </span>
+        </div>
+
+        <div class="recipe-body">
+          <div class="recipe-section ingredients-section">
+            <h3>🧂 Ingredients</h3>
+            <ul id="ingredients-list" class="ingredients-list"></ul>
+          </div>
+
+          <div class="recipe-section instructions-section">
+            <h3>📝 Instructions</h3>
+            <ol id="instructions-list" class="instructions-list"></ol>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="recipe-actions">
+          <button id="regenerate-btn" class="action-btn regenerate-btn">
+            <span>🔄</span> Regenerate
+          </button>
+          <button id="save-btn" class="action-btn save-btn">
+            <span>💾</span> Save Recipe
+          </button>
+        </div>
+
+        <div class="recipe-footer">
+          <span>Made with 💖 by AI Recipe Kitchen</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Saved Recipes Section -->
+    <section id="saved-section" class="saved-section hidden">
+      <h2 class="saved-title">📚 Your Saved Recipes</h2>
+      <div id="saved-list" class="saved-list"></div>
+    </section>
+  </div>
+
+  <!-- Image Modal -->
+  <div id="image-modal" class="image-modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close" aria-label="Close">✕</button>
+      <img id="modal-image" class="modal-image" src="" alt="Full resolution dish" />
+      <a id="modal-download" class="modal-download-btn" href="" download="recipe.jpg" target="_blank">
+        <span>⬇️</span> Download Image
+      </a>
+    </div>
+  </div>
+
+  <script src="script.js?v=5"></script>
+</body>
+</html>
