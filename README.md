@@ -7,6 +7,10 @@ Instead of searching through multiple recipe websites, you can just enter your i
 This project was built as a learning and experimentation project to explore **AI APIs, backend integration, and modern UI features**.
 
 ---
+# Live Demo 
+
+[🚀 Try the Live App](https://ai-recipe-generator-1-99xn.onrender.com)
+
 
 # ✨ Features
 
@@ -132,3 +136,4 @@ It is intended as a **fun prototype and learning project**, not a full productio
 
 - Google Gemini API
 - Open source developer community
+
