@@ -49,13 +49,14 @@ The interface focuses on usability:
 # 📸 Screenshots
 
 ## Main Interface
-![Main UI]()
+![Main UI](mainarea.png)
 
 ## Ingredient Suggestions
-![Ingredient Suggestions]()
+![Ingredient Suggestions](suggestion.png)
 
 ## Generated Recipe
-![Generated Recipe]()
+![Generated Recipe](recipe1.png)
+![Generated Recipe](recipe2.png)
 
 ---
 
