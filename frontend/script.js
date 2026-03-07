@@ -28,6 +28,9 @@ const savedList = document.getElementById("saved-list");
 // Suggestions dropdown
 const suggestionsDropdown = document.getElementById("suggestions-dropdown");
 
+// Model selector
+const modelSelect = document.getElementById("model-select");
+
 // Current recipe state
 let currentRecipe = null;
 let currentImageUrl = null;
@@ -134,7 +137,7 @@ async function generateRecipe() {
     const response = await fetch("/generate-recipe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ingredients }),
+      body: JSON.stringify({ ingredients, model: modelSelect.value }),
     });
 
     const data = await response.json();

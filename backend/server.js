@@ -39,26 +39,64 @@ async function fetchDishImage(dishName) {
   return null;
 }
 
+// ─── Model Configuration ──────────────────────────────────
+const VALID_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-3-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-3.1-flash-lite",
+];
+
+const AUTO_FALLBACK_ORDER = [
+  "gemini-3.1-flash-lite",
+  "gemini-3-flash",
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+];
+
+// Helper: try generating a recipe with a specific model
+async function tryGenerateWithModel(modelName, prompt) {
+  const model = genAI.getGenerativeModel({
+    model: modelName,
+    generationConfig: { temperature: 1.2 },
+  });
+
+  const result = await model.generateContent(prompt);
+  const content = result.response.text().trim();
+
+  // Clean and parse JSON
+  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error("AI did not return valid JSON");
+  }
+
+  const cleanedJson = jsonMatch[0]
+    .replace(/,\s*]/g, "]")
+    .replace(/,\s*}/g, "}")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/```json|```/g, "");
+
+  return JSON.parse(cleanedJson);
+}
+
 // POST /generate-recipe
 app.post("/generate-recipe", async (req, res) => {
   const { ingredients } = req.body;
+  let selectedModel = req.body.model || "auto";
 
   if (!ingredients || ingredients.trim().length === 0) {
     return res.status(400).json({ error: "Please provide at least one ingredient." });
   }
 
-  try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      generationConfig: {
-        temperature: 1.2,
-      },
-    });
+  // Validate model
+  if (selectedModel !== "auto" && !VALID_MODELS.includes(selectedModel)) {
+    selectedModel = "gemini-2.5-flash";
+  }
 
-    // Random seed so regenerate gives a different recipe each time
-    const seed = Math.floor(Math.random() * 100000);
+  // Random seed for variety
+  const seed = Math.floor(Math.random() * 100000);
 
-    const prompt = `
+  const prompt = `
 You are a creative professional chef. Given a list of ingredients, generate a unique recipe.
 
 IMPORTANT: Respond ONLY with valid JSON. No markdown, no code fences, no trailing commas.
@@ -75,30 +113,38 @@ Ingredients: ${ingredients}
 (Variation seed: ${seed})
 `;
 
-    const result = await model.generateContent(prompt);
-    const content = result.response.text().trim();
+  try {
+    let recipe;
+    let usedModel;
 
-
-    // Clean and parse the JSON response from the AI
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      console.error("AI did not return valid JSON:", content);
-      return res.status(500).json({ error: "AI returned an unexpected format. Please try again." });
+    if (selectedModel === "auto") {
+      // Try models in fallback order
+      let lastError = null;
+      for (const modelName of AUTO_FALLBACK_ORDER) {
+        try {
+          console.log(`[Auto] Trying model: ${modelName}`);
+          recipe = await tryGenerateWithModel(modelName, prompt);
+          usedModel = modelName;
+          break;
+        } catch (err) {
+          console.log(`[Auto] ${modelName} failed: ${err.message}`);
+          lastError = err;
+        }
+      }
+      if (!recipe) {
+        throw lastError || new Error("All models failed.");
+      }
+    } else {
+      // Use the specific selected model
+      console.log(`Using selected model: ${selectedModel}`);
+      recipe = await tryGenerateWithModel(selectedModel, prompt);
+      usedModel = selectedModel;
     }
 
-    // Fix common AI JSON issues (trailing commas, etc.)
-    const cleanedJson = jsonMatch[0]
-      .replace(/,\s*]/g, "]")     // trailing comma before ]
-      .replace(/,\s*}/g, "}")     // trailing comma before }
-      .replace(/[\r\n]+/g, " ")   // collapse newlines
-      .replace(/```json|```/g, ""); // strip code fences
-
-    const recipe = JSON.parse(cleanedJson);
-
-    // Fetch a dish image from Unsplash
+    // Fetch dish image from Unsplash
     const image = await fetchDishImage(recipe.dishName);
 
-    return res.json({ recipe, image });
+    return res.json({ recipe, image, model: usedModel });
   } catch (err) {
     console.error("Error generating recipe:", err.message);
 

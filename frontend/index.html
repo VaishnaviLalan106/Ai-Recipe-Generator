@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
 
@@ -50,6 +50,17 @@
         ></textarea>
         <span class="input-decor">🧂</span>
         <div id="suggestions-dropdown" class="suggestions-dropdown hidden"></div>
+      </div>
+      <div class="model-selector">
+        <label for="model-select" class="model-label">🤖 AI Model</label>
+        <select id="model-select" class="model-select">
+          <option value="auto" selected>Auto (Recommended)</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+          <option value="gemini-3-flash">Gemini 3 Flash</option>
+          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+          <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+        </select>
+        <p class="model-hint">Auto mode selects the best available AI model if one reaches its limit.</p>
       </div>
       <button id="generate-btn" class="generate-btn">
         <span class="btn-text">Generate Recipe</span>
@@ -125,7 +136,7 @@
         </div>
 
         <div class="recipe-footer">
-          <span>Made with 💖 by AI Recipe Kitchen</span>
+          <span>Made with 💖 by Vaishu's Recipe Kitchen</span>
         </div>
       </div>
     </section>
@@ -149,6 +160,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
